@@ -1,0 +1,14 @@
+version: '3.9'
+
+services:
+  analytics_db:
+    image: 'postgres:15.8-alpine'
+    container_name: analytics_db
+    ports:
+      - "5440:5432"
+    environment:
+      - POSTGRESQL_REPLICATION_USE_PASSFILE=false
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=1234
+      - POSTGRES_DB=analytics
+    restart: always
