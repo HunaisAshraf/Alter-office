@@ -1,0 +1,7 @@
+{
+  "default": {
+    "driver": "pg",
+    "connectionString": "process.env.DATABASE_URL",
+    "migration-file-language": "sql"
+  }
+}
