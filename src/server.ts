@@ -1,10 +1,13 @@
 import express from "express";
 import authRouter from "./routes/authRoute";
 import analyticsRouter from "./routes/analyticsRoute";
+import { errorHandler } from "./middlewares/errorHandler";
 
 const app = express();
 
 app.use(express.json());
+app.use(errorHandler);
+
 app.use("/api/auth", authRouter);
 app.use("/api/analytics", analyticsRouter);
 
