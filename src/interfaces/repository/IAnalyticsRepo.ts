@@ -6,4 +6,5 @@ import {
 export interface IAnalyticsRepo {
   collectAnalytics(appId: number, event: AnalyticsEvent): Promise<void>;
   getEventsSummary(event: EventsSummaryQuery): Promise<any>;
+  getUserStats(userId: string): Promise<any>;
 }

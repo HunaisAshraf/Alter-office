@@ -31,5 +31,11 @@ router.get(
   redisRateLimiter,
   controller.getEventSummary
 );
+router.get(
+  "/user-stats",
+  apiValidator,
+  redisRateLimiter,
+  controller.getUserStats
+);
 
 export default router;

@@ -82,4 +82,27 @@ export class AnalyticsRepo implements IAnalyticsRepo {
       throw error;
     }
   }
+
+  async getUserStats(userId: string): Promise<any> {
+    try {
+      const query = `
+        SELECT
+          user_id AS userid,
+          device,
+          COUNT(*) AS event_count
+        FROM events
+        WHERE user_id = $1
+        GROUP BY user_id, device
+      `;
+      const result = await this.db.query(query, [userId]);
+
+      return result.rows.map((row) => ({
+        userId: row.userid,
+        device: row.device,
+        eventCount: Number(row.event_count),
+      }));
+    } catch (error) {
+      throw error;
+    }
+  }
 }

@@ -13,6 +13,10 @@ export class AuthService implements IAuthService {
 
   async registerApp(body: AppCreationRequest): Promise<AppCreationResponse> {
     return transactionHandler(async (client: PoolClient) => {
+      const exists = await this.repo.appExists(body.domain);
+      if (exists) {
+        throw new AppError("App with this domain already exists", 400);
+      }
       const appId = await this.repo.createApp(client, body);
 
       const apiKey = generateApiKey();

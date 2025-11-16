@@ -26,4 +26,12 @@ export class AnalyticsService implements IAnalyticsService {
       throw error;
     }
   }
+
+  async getUserStats(userId: string): Promise<any> {
+    try {
+      return await this.repo.getUserStats(userId);
+    } catch (error) {
+      throw error;
+    }
+  }
 }

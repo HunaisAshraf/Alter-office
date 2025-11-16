@@ -55,4 +55,19 @@ export class AnalyticsController {
       next(error);
     }
   };
+
+  getUserStats = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { userId } = req.query;
+      if (!userId || typeof userId !== "string") {
+        throw new AppError("userId query param is required", 400);
+      }
+
+      const stats = await this.svc.getUserStats(userId);
+
+      res.status(200).json({ success: true, data: stats });
+    } catch (error) {
+      next(error);
+    }
+  };
 }

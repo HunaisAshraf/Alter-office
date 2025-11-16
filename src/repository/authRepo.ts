@@ -9,6 +9,21 @@ export class AuthRepo implements IAuthRepo {
   constructor(db: Pool) {
     this.db = db;
   }
+
+  async appExists(domain: string): Promise<boolean> {
+    try {
+      const query = `
+      SELECT EXISTS (
+        SELECT 1 FROM apps WHERE domain = $1
+      ) AS exists
+`;
+      const result = await this.db.query(query, [domain]);
+      return result.rows[0].exists;
+    } catch (error: any) {
+      throw new Error(error);
+    }
+  }
+
   async createApp(
     client: PoolClient,
     data: AppCreationRequest
