@@ -17,6 +17,7 @@ CREATE TABLE api_keys (
 CREATE TABLE events (
     id SERIAL PRIMARY KEY,
     app_id INTEGER NOT NULL,
+    user_id TEXT,
     event TEXT NOT NULL,
     url TEXT,
     device TEXT,

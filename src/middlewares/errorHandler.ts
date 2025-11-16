@@ -7,5 +7,8 @@ export const errorHandler = (
   res: Response,
   next: NextFunction
 ) => {
-  res.status(error.statusCode).json({ success: false, message: error.message });
+  console.error(error);
+  res
+    .status(error.statusCode || 500)
+    .json({ success: false, message: error.message });
 };

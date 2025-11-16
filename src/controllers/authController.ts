@@ -35,7 +35,7 @@ export class AuthController {
         throw new AppError("API key not found", 404);
       }
 
-      res.status(200).json({ success: true, data: apiKey });
+      res.status(200).json({ success: true, apiKey });
     } catch (error) {
       next(error);
     }

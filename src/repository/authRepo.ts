@@ -2,6 +2,7 @@ import { Pool, PoolClient } from "pg";
 import { IAuthRepo } from "../interfaces/repository/IAuthRepo";
 import { AppCreationRequest } from "../models/auth/auth";
 import { ApiKeysModel } from "../models/database/database";
+import { AppError } from "../utils/utils";
 
 export class AuthRepo implements IAuthRepo {
   private db: Pool;
@@ -69,15 +70,17 @@ export class AuthRepo implements IAuthRepo {
     }
   }
 
-  async validateApiKey(apiKey: string): Promise<boolean> {
+  async validateApiKey(apiKey: string): Promise<number> {
     try {
-      const query = `SELECT EXISTS (
-            SELECT 1
+      const query = `
+            SELECT app_id 
             FROM api_keys
-            WHERE api_key = $1 AND is_active = TRUE
-          ) AS exists;`;
+            WHERE api_key = $1 AND is_active = TRUE`;
       const result = await this.db.query(query, [apiKey]);
-      return result.rows[0].exists;
+      if (result.rows.length === 0) {
+        throw new AppError("invalid api Key", 401);
+      }
+      return result.rows[0].app_id;
     } catch (error: any) {
       throw new Error(error);
     }

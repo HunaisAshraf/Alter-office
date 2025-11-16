@@ -48,7 +48,7 @@ export class AuthService implements IAuthService {
     }
   }
 
-  async validateApiKey(apiKey: string): Promise<boolean> {
+  async validateApiKey(apiKey: string): Promise<number> {
     try {
       return await this.repo.validateApiKey(apiKey);
     } catch (error: any) {

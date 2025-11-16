@@ -18,6 +18,7 @@ const controller = new AnalyticsController(analyticsService);
 
 const apiValidator = apiKeyValidator(authService);
 
-router.post("/collect", apiValidator, controller.getAnalytics);
+router.post("/collect", apiValidator, controller.collectAnalytics);
+router.get("/event-summary", apiValidator, controller.getEventSummary);
 
 export default router;

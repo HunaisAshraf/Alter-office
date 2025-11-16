@@ -11,13 +11,13 @@ export const apiKeyValidator =
       if (!apiKey) {
         throw new AppError("API key missing", 401);
       }
+      const appId = await svc.validateApiKey(apiKey);
 
-      const valid = await svc.validateApiKey(apiKey);
-
-      if (!valid) {
+      if (!appId) {
         throw new AppError("invalid api key", 401);
       }
 
+      req.appId = appId;
       next();
     } catch (error) {
       next(error);

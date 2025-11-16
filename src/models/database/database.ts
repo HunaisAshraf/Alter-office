@@ -15,10 +15,11 @@ export type ApiKeysModel = {
 export type EventsModel = {
   id: number;
   appId: number;
+  userId: string | null;
   event: string;
-  url: string;
-  device: string;
-  ipAddress: string;
-  metaData: any;
+  url: string | null;
+  device: string | null;
+  ipAddress: string | null;
+  metaData: any | null;
   createdAt: string;
 };
