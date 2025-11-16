@@ -13,6 +13,7 @@ interface DBConfig {
 interface configType {
   port: number;
   dBConfig: DBConfig;
+  redisUrl: string;
 }
 
 export const config: configType = {
@@ -24,4 +25,5 @@ export const config: configType = {
     database: process.env.DBNAME || "analytics",
     port: Number(process.env.DBPORT) || 5440,
   },
+  redisUrl: process.env.REDIS_URL || "redis://localhost:6379",
 };

@@ -4,6 +4,7 @@ import { AuthRepo } from "../repository/authRepo";
 import { AuthService } from "../service/authService";
 import { AuthController } from "../controllers/authController";
 import { registerValidator } from "../middlewares/validation";
+import { redisRateLimiter } from "../middlewares/rateLimitter";
 
 const router = express.Router();
 

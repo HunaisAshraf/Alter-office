@@ -6,6 +6,7 @@ import { AnalyticsController } from "../controllers/analyticsController";
 import { apiKeyValidator } from "../middlewares/apiKeyValidator";
 import { AuthRepo } from "../repository/authRepo";
 import { AuthService } from "../service/authService";
+import { redisRateLimiter } from "../middlewares/rateLimitter";
 
 const router = express.Router();
 
@@ -18,7 +19,17 @@ const controller = new AnalyticsController(analyticsService);
 
 const apiValidator = apiKeyValidator(authService);
 
-router.post("/collect", apiValidator, controller.collectAnalytics);
-router.get("/event-summary", apiValidator, controller.getEventSummary);
+router.post(
+  "/collect",
+  apiValidator,
+  redisRateLimiter,
+  controller.collectAnalytics
+);
+router.get(
+  "/event-summary",
+  apiValidator,
+  redisRateLimiter,
+  controller.getEventSummary
+);
 
 export default router;
