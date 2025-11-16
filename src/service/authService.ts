@@ -1,6 +1,8 @@
+import { PoolClient } from "pg";
 import { IAuthRepo } from "../interfaces/repository/IAuthRepo";
 import { IAuthService } from "../interfaces/service/IAuthService";
 import { AppCreationRequest, AppCreationResponse } from "../models/auth/auth";
+import { transactionHandler } from "../utils/transcation";
 import { AppError, generateApiKey } from "../utils/utils";
 
 export class AuthService implements IAuthService {
@@ -10,12 +12,12 @@ export class AuthService implements IAuthService {
   }
 
   async registerApp(body: AppCreationRequest): Promise<AppCreationResponse> {
-    try {
-      const appId = await this.repo.createApp(body);
+    return transactionHandler(async (client: PoolClient) => {
+      const appId = await this.repo.createApp(client, body);
 
       const apiKey = generateApiKey();
 
-      await this.repo.createApiKey({
+      await this.repo.createApiKey(client, {
         appId,
         apiKey,
         isActive: true,
@@ -26,9 +28,7 @@ export class AuthService implements IAuthService {
         appId,
         apiKey,
       };
-    } catch (error: any) {
-      throw new Error(error);
-    }
+    });
   }
 
   async getApiKey(appId: string): Promise<string | null> {

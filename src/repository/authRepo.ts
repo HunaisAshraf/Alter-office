@@ -1,4 +1,4 @@
-import { Pool } from "pg";
+import { Pool, PoolClient } from "pg";
 import { IAuthRepo } from "../interfaces/repository/IAuthRepo";
 import { AppCreationRequest } from "../models/auth/auth";
 import { ApiKeysModel } from "../models/database/database";
@@ -8,23 +8,29 @@ export class AuthRepo implements IAuthRepo {
   constructor(db: Pool) {
     this.db = db;
   }
-  async createApp(data: AppCreationRequest): Promise<number> {
+  async createApp(
+    client: PoolClient,
+    data: AppCreationRequest
+  ): Promise<number> {
+    const conn = client || this.db;
+
     try {
       const query =
         "INSERT INTO apps (domain, created_at) VALUES ($1,$2) RETURNING id;";
-      const result = await this.db.query(query, [data.domain, data.createdAt]);
+      const result = await conn.query(query, [data.domain, data.createdAt]);
 
       return result.rows[0].id;
     } catch (error: any) {
       throw new Error(error);
     }
   }
-  async createApiKey(data: ApiKeysModel): Promise<void> {
+  async createApiKey(client: PoolClient, data: ApiKeysModel): Promise<void> {
+    const conn = client || this.db;
     try {
       const query = `INSERT INTO api_keys (app_id, api_key, is_active, created_at)
          VALUES ($1, $2, $3, $4)`;
 
-      await this.db.query(query, [
+      await conn.query(query, [
         data.appId,
         data.apiKey,
         data.isActive,
@@ -53,7 +59,6 @@ export class AuthRepo implements IAuthRepo {
 
   async revokeApiKey(appId: string): Promise<void> {
     try {
-      console.log(appId);
       const query = ` UPDATE api_keys
           SET is_active = FALSE
           WHERE app_id = $1
