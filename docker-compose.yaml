@@ -5,14 +5,18 @@ services:
     image: 'postgres:15.8-alpine'
     container_name: analytics_db
     ports:
-      - "5440:5432"
+      - "5432:5432"
     environment:
-      - POSTGRESQL_REPLICATION_USE_PASSFILE=false
-      - POSTGRES_USER=user
-      - POSTGRES_PASSWORD=1234
-      - POSTGRES_DB=analytics
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: analytics
     restart: always
-  
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d analytics"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+
   analytics_redis:
     image: redis:latest
     restart: always
@@ -20,3 +24,23 @@ services:
       - "6379:6379"
     volumes:
       - ./.docker/redis:/data
+
+  analytics_migrations:
+    image: hunais/analytics-migrations:latest  
+    depends_on:
+      analytics_db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgres://user:1234@analytics_db:5432/analytics"
+    restart: "no"   
+
+  analytics_app:
+    image: hunais/analytics-app:latest           
+    depends_on:
+      analytics_migrations:
+        condition: service_completed_successfully
+    env_file:
+    - ./.env 
+    ports:
+      - "3000:3000"
+    restart: always
