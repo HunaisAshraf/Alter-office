@@ -42,7 +42,15 @@ export class AuthService implements IAuthService {
 
   async revokeApiKey(appId: string): Promise<void> {
     try {
-      await this.repo.revokeApiKey(appId);
+      return await this.repo.revokeApiKey(appId);
+    } catch (error: any) {
+      throw new Error(error);
+    }
+  }
+
+  async validateApiKey(apiKey: string): Promise<boolean> {
+    try {
+      return await this.repo.validateApiKey(apiKey);
     } catch (error: any) {
       throw new Error(error);
     }

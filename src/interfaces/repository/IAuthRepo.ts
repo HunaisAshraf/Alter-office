@@ -7,4 +7,5 @@ export interface IAuthRepo {
   createApiKey: (client: PoolClient, data: ApiKeysModel) => Promise<void>;
   getApiKey: (appId: string) => Promise<string | null>;
   revokeApiKey(appId: string): Promise<void>;
+  validateApiKey(apiKey: string): Promise<boolean>;
 }

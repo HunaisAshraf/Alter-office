@@ -68,4 +68,18 @@ export class AuthRepo implements IAuthRepo {
       throw new Error(error);
     }
   }
+
+  async validateApiKey(apiKey: string): Promise<boolean> {
+    try {
+      const query = `SELECT EXISTS (
+            SELECT 1
+            FROM api_keys
+            WHERE api_key = $1 AND is_active = TRUE
+          ) AS exists;`;
+      const result = await this.db.query(query, [apiKey]);
+      return result.rows[0].exists;
+    } catch (error: any) {
+      throw new Error(error);
+    }
+  }
 }

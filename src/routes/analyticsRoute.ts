@@ -3,13 +3,21 @@ import { AnalyticsRepo } from "../repository/analyticsRepo";
 import pool from "../db/db";
 import { AnalyticsService } from "../service/analyticsService";
 import { AnalyticsController } from "../controllers/analyticsController";
+import { apiKeyValidator } from "../middlewares/apiKeyValidator";
+import { AuthRepo } from "../repository/authRepo";
+import { AuthService } from "../service/authService";
 
 const router = express.Router();
+
+const authRepo = new AuthRepo(pool);
+const authService = new AuthService(authRepo);
 
 const analyticsRepo = new AnalyticsRepo(pool);
 const analyticsService = new AnalyticsService(analyticsRepo);
 const controller = new AnalyticsController(analyticsService);
 
-router.get("/", controller.getAnalytics);
+const apiValidator = apiKeyValidator(authService);
+
+router.post("/collect", apiValidator, controller.getAnalytics);
 
 export default router;
